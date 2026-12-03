@@ -1,6 +1,8 @@
 # Test Coverage Audit
 
-A stack-agnostic skill that checks which of the 12 software test types a project actually uses. It reads test code, test configs, and CI pipelines in any language or framework, then reports whether each type is present, partial, or missing.
+A set of instructions that lets an AI coding assistant check which of the 12 software test types a project actually uses. It works in any language or framework. The assistant reads your test code, test configs, and CI pipelines, then reports each test type as PRESENT, PARTIAL, or MISSING, with evidence.
+
+The instructions are plain Markdown, so they work with Claude, Cursor, GitHub Copilot, Windsurf, Aider, Cline, Continue, and other AI coding tools.
 
 ## The 12 test types
 
@@ -17,24 +19,42 @@ A stack-agnostic skill that checks which of the 12 software test types a project
 11. **Property-based:** generates many random inputs and checks that invariants hold.
 12. **Mutation:** breaks the code on purpose to confirm the tests catch it.
 
-## What's in this folder
+## What's in this repository
 
-- `SKILL.md`: the instructions Claude follows when it runs the audit.
+- `SKILL.md`: the full audit instructions. This is the file your AI tool reads.
 - `README.md`: this file, for people.
 
-## Installing
+## Setup by tool
 
-Add the `test-coverage-audit` folder to your Claude skills directory, or upload it through your Claude settings if your app supports custom skills. Claude then loads it automatically when you ask about test coverage.
+Each tool loads instructions from a different place. Copy `SKILL.md` into the location your tool uses. Tool locations change over time, so check the tool's documentation if a path doesn't work.
+
+**Claude Code:** place the folder in `~/.claude/skills/test-coverage-audit/` for all projects, or `.claude/skills/test-coverage-audit/` inside one project. Claude loads it automatically when you ask about test coverage.
+
+**Cursor:** copy `SKILL.md` to `.cursor/rules/test-coverage-audit.mdc`. Add a `description` line at the top so Cursor knows when to apply it, or reference the rule in chat with `@test-coverage-audit`.
+
+**GitHub Copilot:** append the contents of `SKILL.md` to `.github/copilot-instructions.md` in your repository.
+
+**Windsurf:** copy `SKILL.md` to `.windsurf/rules/test-coverage-audit.md`.
+
+**Cline:** copy `SKILL.md` to `.clinerules/test-coverage-audit.md`.
+
+**Continue:** copy `SKILL.md` to `.continue/rules/test-coverage-audit.md`.
+
+**Aider:** copy `SKILL.md` to `CONVENTIONS.md`, or run `aider --read SKILL.md`.
+
+**Other tools:** if your tool supports custom instructions, project rules, or a system prompt, paste the contents of `SKILL.md` there. If it doesn't, attach the file to your chat.
 
 ## Using it
 
-Open your project and ask Claude to audit its tests. For example:
+Open your project in your AI tool and ask for a test coverage audit. For example:
 
 - "Which test types does this project have or skip?"
 - "Audit the test coverage for this repo."
 - "Is our testing complete, or what gaps should we close first?"
 
-Claude surveys the repository, inventories the tests, classifies them by type, and saves a report named `test-coverage-report.md` in the project root. It also gives you a short summary in chat with the top gaps.
+The assistant surveys the repository, inventories the tests, classifies them by type, and saves a report named `test-coverage-report.md` in the project root. It also gives a short summary in chat with the top gaps.
+
+Agent-capable tools (Claude Code, Cursor agent mode, Copilot agent mode, Windsurf Cascade, Cline, and Aider) can read the whole project and produce a complete report. Chat-only tools can review test files you paste in, but they can't scan the whole project, so their reports will be less complete.
 
 ## Reading the report
 
@@ -56,10 +76,14 @@ The report also includes quality notes (such as skipped tests), a ranked list of
 
 ## Tips for better results
 
-- Tell Claude which services to audit if the repository is a large monorepo.
-- Mention test suites that live in other repositories, so Claude marks them as UNCLEAR rather than MISSING.
-- If your team uses a tool Claude may not recognize, name it in your request.
+- For a large monorepo, point the assistant at the service you want audited.
+- Mention test suites that live in other repositories, so the assistant marks them UNCLEAR rather than MISSING.
+- If your team uses a tool the assistant may not recognize, name it in your request.
 
 ## Limitations
 
-Claude identifies test types from file names, imports, and tool configs. Unusual naming conventions or custom test runners may lead to PARTIAL or UNCLEAR results where a human would classify them quickly. Treat the report as a starting point for a gap discussion.
+The assistant identifies test types from file names, imports, and tool configs. Unusual naming conventions or custom test runners may lead to PARTIAL or UNCLEAR results where a human would classify them quickly. Treat the report as a starting point for a gap discussion.
+
+## License
+
+MIT. See `LICENSE`.
